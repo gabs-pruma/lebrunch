@@ -102,9 +102,11 @@ projete e verifique no celular primeiro.
   pessoas (ao escolher a linha de Natal, o filtro de pessoas some). A
   primeira foto de todo modelo de Natal é o presente aberto; a fechada e a
   da mão segurando vão para o fim da galeria (Celebrar e Alegria abrem com
-  o kit dentro da bag de acrílico, a pedido da Rebeca). Na `/natal`, o destaque
-  (`colecaoNatal.estrela`, hoje a Doce Natal, a caixa de doces) vem em poucas linhas —
-  foto, nome, frase e preço — e os outros modelos logo depois. Textos de
+  o kit dentro da bag de acrílico, a pedido da Rebeca). A `/natal` abre com a
+  foto da mesa com a coleção inteira, limpa (sem véu nem texto por cima; o
+  texto vem embaixo no celular e ao lado no desktop), e logo depois o
+  carrossel com todos os presentes (4 colunas no desktop, 4 + 3) — sem
+  bloco de um modelo só antes (pedido da Rebeca, 30/11/2026). Textos de
   Natal falam de sentimento (magia, gratidão, carinho), não descrevem
   embalagem (nada de "latas estampadas", "laço estrelado").
 - **Coleção de Natal**: identidade própria só dentro de `.tema-natal`

@@ -28,8 +28,11 @@ export function GradeCestas({
   cestas: Cesta[];
   /** Setas claras, para a grade sobre o veludo da Coleção de Natal. */
   escuro?: boolean;
-  /** Colunas no desktop. Use 2 para grupos de dois, sem fileira órfã. */
-  colunas?: 2 | 3;
+  /**
+   * Colunas no desktop. Use 2 para grupos de dois e 4 para sete modelos
+   * (4 + 3), sem fileira órfã.
+   */
+  colunas?: 2 | 3 | 4;
   /** Nome da linha, para o rótulo acessível do carrossel. */
   rotulo: string;
 }) {
@@ -52,7 +55,7 @@ export function GradeCestas({
         aria-label={`Modelos: ${rotulo}`}
         className={clsx(
           "rolagem-lateral -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:snap-none lg:gap-x-5 lg:gap-y-12 lg:overflow-visible lg:px-0 lg:pb-0",
-          colunas === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3",
+          { 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4" }[colunas],
         )}
       >
         {cestas.map((cesta, i) => (

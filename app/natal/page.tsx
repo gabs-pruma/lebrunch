@@ -4,8 +4,6 @@ import Image, { getImageProps } from "next/image";
 import { notFound } from "next/navigation";
 import { BotaoLink } from "@/components/ui";
 import { GradeCestas } from "@/components/grade-cestas";
-import { GaleriaCesta } from "@/components/galeria-cesta";
-import { BotaoPedido } from "@/components/botao-pedido";
 import { Revelar } from "@/components/revelar";
 import { Luzes } from "@/components/luzes";
 import { Neve } from "@/components/neve";
@@ -18,7 +16,7 @@ import {
   IconeSeta,
   IconeWhatsApp,
 } from "@/components/icones";
-import { buscarCesta, cestasDaCategoria, formatarPreco } from "@/data/cestas";
+import { cestasDaCategoria } from "@/data/cestas";
 import { colecaoNatal } from "@/data/natal";
 import { linkWhatsApp, mensagens, site } from "@/data/site";
 
@@ -42,12 +40,13 @@ function FileteOuro({ className }: { className?: string }) {
 
 export default function NatalPage() {
   const todas = cestasDaCategoria("natal");
-  const estrela = buscarCesta(colecaoNatal.estrela);
-  if (!estrela || todas.length === 0) notFound();
-  const outros = todas.filter((c) => c.slug !== estrela.slug);
+  if (todas.length === 0) notFound();
 
+  // A foto da mesa com a coleção inteira abre a página, limpa, sem véu nem
+  // texto por cima (pedido da Rebeca, 30/11/2026): em pé no celular,
+  // deitada do tablet para cima.
   const { hero } = colecaoNatal.ambiente;
-  const comum = { alt: hero.alt, sizes: "100vw" } as const;
+  const comum = { alt: hero.alt, sizes: "(min-width: 1024px) 58vw, 100vw" } as const;
   const {
     props: { srcSet: heroPaisagem },
   } = getImageProps({ ...comum, src: hero.paisagem, width: 2600, height: 1733 });
@@ -63,29 +62,27 @@ export default function NatalPage() {
   return (
     <div className="tema-natal">
       <Neve />
-      {/* ————— abertura ————— */}
-      <section className="relative isolate flex min-h-[max(38rem,100svh)] flex-col justify-end overflow-hidden">
-        <div className="hero-imagem absolute inset-0 -z-10">
-          <picture>
-            <source media="(min-aspect-ratio: 1/1)" srcSet={heroPaisagem} sizes="100vw" />
-            <img
-              {...heroRetrato}
-              alt={hero.alt}
-              className="absolute inset-0 h-full w-full object-cover object-[50%_60%]"
-            />
-          </picture>
-          <div className="absolute inset-0 bg-gradient-to-t from-noite via-noite/45 to-noite/20" />
-          <div className="absolute inset-0 bg-gradient-to-r from-noite/70 via-transparent to-transparent" />
-        </div>
+      {/* ————— abertura: a foto da mesa em cima, o texto embaixo ————— */}
+      <section className="relative isolate overflow-hidden lg:px-8 lg:pt-12 lg:pb-4">
         <Luzes className="-z-10 opacity-60 mix-blend-screen" />
+        <div className="mx-auto grid w-full lg:max-w-6xl lg:grid-cols-[1fr_1.4fr] lg:items-center lg:gap-14">
+          <div className="relative aspect-4/5 overflow-hidden sm:aspect-[3/2] lg:order-2 lg:rounded-[1.75rem]">
+            <picture>
+              <source media="(min-width: 40rem)" srcSet={heroPaisagem} sizes={comum.sizes} />
+              <img
+                {...heroRetrato}
+                alt={hero.alt}
+                className="absolute inset-0 h-full w-full object-cover object-[50%_70%]"
+              />
+            </picture>
+          </div>
 
-        <div className="mx-auto w-full max-w-site px-5 pt-16 pb-12 sm:px-8 sm:pb-16 lg:pb-20">
-          <div className="flex max-w-2xl flex-col items-start gap-6">
-            <p className="olho inline-flex items-center gap-2.5 rounded-full bg-noite/50 px-4 py-2 text-ouro-claro ring-1 ring-ouro/35 backdrop-blur-md">
+          <div className="flex flex-col items-start gap-6 px-5 pt-10 sm:px-8 lg:px-0 lg:pt-0">
+            <p className="olho inline-flex items-center gap-2.5 text-ouro-claro">
               <IconeBrilho className="cintilar size-3.5" />
               Edição limitada · Natal {colecaoNatal.ano}
             </p>
-            <h1 className="titulo text-[clamp(2.5rem,11vw,7.5rem)] leading-[0.88] text-balance">
+            <h1 className="titulo text-[clamp(2.5rem,11vw,5.5rem)] leading-[0.88] text-balance">
               Coleção de{" "}
               <span className="script texto-ouro block text-[1.05em] leading-[1.05]">
                 Natal
@@ -96,7 +93,7 @@ export default function NatalPage() {
               à mão pela {site.fundadora.nome} para agradecer, celebrar e estar
               perto de quem você ama.
             </p>
-            <div className="flex w-full flex-col gap-3 pt-1 sm:w-auto sm:flex-row">
+            <div className="flex w-full flex-col gap-3 pt-1 sm:w-auto sm:flex-row lg:flex-col">
               <BotaoLink href="#presentes" variante="ouro">
                 Ver os presentes
               </BotaoLink>
@@ -113,65 +110,24 @@ export default function NatalPage() {
         </div>
       </section>
 
-      {/* ————— os presentes: o destaque em poucas linhas e, logo depois, os outros ————— */}
+      {/* ————— os presentes: todos no carrossel, na ordem do catálogo ————— */}
       <section
         id="presentes"
-        aria-labelledby="a-estrela"
+        aria-labelledby="titulo-presentes"
         className="relative scroll-mt-20 px-5 sm:px-8 py-12 sm:py-14 lg:py-16"
       >
         <div className="mx-auto w-full max-w-6xl">
           <FileteOuro className="mb-10 sm:mb-12" />
-          <div className="grid gap-7 lg:grid-cols-2 lg:items-center lg:gap-16">
-            {estrela.imagem ? (
-              <GaleriaCesta
-                fotos={[estrela.imagem, ...(estrela.fotos ?? [])]}
-                nome={estrela.nome}
-                foco={estrela.foco}
-                escuro
-                semPrioridade
-              />
-            ) : null}
-
-            <div className="flex flex-col items-start gap-5">
-              <p className="olho text-ouro-claro">Destaque de Natal</p>
-              <h2
-                id="a-estrela"
-                className="titulo scroll-mt-28 text-[clamp(1.875rem,7vw,4.25rem)] leading-[0.98]"
-              >
-                {estrela.nome}
-              </h2>
-              <p className="max-w-md text-[1.0625rem] leading-relaxed text-papel/75">
-                {estrela.chamada}.
-              </p>
-              {estrela.preco !== null ? (
-                <p className="flex items-baseline gap-3">
-                  <span className="titulo text-[2.25rem] leading-none">
-                    {formatarPreco(estrela.preco)}
-                  </span>
-                  <span className="olho text-papel/60">+ frete</span>
-                </p>
-              ) : null}
-              <div className="flex w-full flex-col gap-3 pt-1 sm:w-auto sm:flex-row sm:items-center sm:gap-6">
-                <BotaoPedido cesta={estrela} variante="ouro" rotulo="Pedir este presente" />
-                <BotaoLink href={`/cestas/modelo/${estrela.slug}`} variante="contornoOuro">
-                  Ver o que vem dentro
-                  <IconeSeta className="size-4" />
-                </BotaoLink>
-              </div>
-            </div>
-          </div>
-
-          {/* os outros presentes, na ordem do catálogo (do menor preço) */}
-          <div className="mt-14 flex flex-col gap-3 sm:mt-20">
-            <p className="olho text-ouro">{outros.length} presentes</p>
+          <div className="flex flex-col gap-3">
+            <p className="olho text-ouro">{todas.length} presentes</p>
             <h2
               id="titulo-presentes"
               className="titulo mb-8 text-[clamp(1.75rem,6vw,3.75rem)] leading-none sm:mb-12"
             >
-              Mais presentes de Natal
+              Presentes de Natal
             </h2>
           </div>
-          <GradeCestas cestas={outros} rotulo="Mais presentes de Natal" escuro />
+          <GradeCestas cestas={todas} rotulo="Presentes de Natal" colunas={4} escuro />
         </div>
       </section>
 
