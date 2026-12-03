@@ -68,7 +68,10 @@ export function CestaCard({
               sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 80vw"
               loading={prioridade ? "eager" : "lazy"}
               style={{ objectPosition: cesta.foco ?? "50% 50%" }}
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-suave group-hover:scale-[1.05]"
+              className={clsx(
+                "absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-suave group-hover:scale-[1.05]",
+                cesta.esgotado && "grayscale-[60%]",
+              )}
             />
           ) : (
             <span className="absolute inset-0 flex items-center justify-center">
@@ -88,6 +91,27 @@ export function CestaCard({
             </span>
           ) : null}
 
+          {/* Esgotado: véu sobre a foto e o selo no meio, à vista sem hover */}
+          {cesta.esgotado ? (
+            <span
+              className={clsx(
+                "absolute inset-0 flex items-center justify-center",
+                escuro ? "bg-noite/45" : "bg-papel/35",
+              )}
+            >
+              <span
+                className={clsx(
+                  "olho rounded-full px-5 py-2.5 text-[0.8125rem]",
+                  escuro
+                    ? "bg-noite/90 text-ouro-claro ring-1 ring-ouro/50"
+                    : "bg-verde-900 text-papel",
+                )}
+              >
+                Esgotado
+              </span>
+            </span>
+          ) : null}
+
           {/* véu de baixo para a chamada "ver as fotos" */}
           <span
             aria-hidden
@@ -102,7 +126,7 @@ export function CestaCard({
           </span>
 
           <span className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
-            {cesta.destaque ? (
+            {cesta.destaque && !cesta.esgotado ? (
               <span
                 className={clsx(
                   "olho rounded-full px-3 py-1.5 backdrop-blur-sm",

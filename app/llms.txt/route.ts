@@ -52,7 +52,11 @@ function texto(): string {
     if (modelos.length === 0) continue;
     linhas.push(`## ${categoria.nome}`, "", `${categoria.descricao} ${url(`${hrefCategoria(categoria)}/`)}`, "");
     for (const c of modelos) {
-      const preco = c.preco !== null ? `${formatarPreco(c.preco)} + frete` : "preço sob consulta";
+      const preco = c.esgotado
+        ? "Esgotado, sem novos pedidos"
+        : c.preco !== null
+          ? `${formatarPreco(c.preco)} + frete`
+          : "preço sob consulta";
       const serve = c.serve ? ` Serve ${c.serve}.` : "";
       const obs = c.observacao ? ` ${c.observacao}` : "";
       const itens = c.secoes.flatMap((s) => s.itens).join(", ");
