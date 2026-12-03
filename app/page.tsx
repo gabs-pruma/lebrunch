@@ -37,9 +37,10 @@ export const metadata: Metadata = metadadosPagina({
 
 export default function Home() {
   const natal = cestasDaCategoria("natal");
+  // a vitrine da home mostra só o que ainda dá para pedir
   const vitrineNatal = [
-    ...natal.filter((c) => c.destaque),
-    ...natal.filter((c) => !c.destaque),
+    ...natal.filter((c) => c.destaque && !c.esgotado),
+    ...natal.filter((c) => !c.destaque && !c.esgotado),
   ].slice(0, 4);
   // os mais pedidos (marcados com `destaque` em data/cestas.ts), sem o Natal
   const destaques = cestas.filter((c) => c.destaque && c.categoria !== "natal");

@@ -46,6 +46,11 @@ export type Cesta = {
    */
   embalagens?: Embalagem[];
   destaque?: boolean;
+  /**
+   * Esgotado: o modelo continua no site, com o selo "Esgotado" sobre a foto,
+   * mas sem nenhum caminho de pedido (nem modal, nem WhatsApp).
+   */
+  esgotado?: boolean;
   /** Modelo ainda sem ficha oficial — nome, itens e preço a confirmar. */
   rascunho?: boolean;
 };
@@ -486,6 +491,8 @@ const natal: Cesta[] = [
     categoria: "natal",
     chamada: "Um carinho de Natal para lembrar de quem é especial",
     preco: 79,
+    // esgotou: sem novos pedidos (Gabriel, 03/12/2026)
+    esgotado: true,
     imagem: foto("natal-lata-brownie-2"),
     fotos: [foto("natal-lata-brownie-4"), foto("natal-lata-brownie-3"), foto("natal-lata-brownie-1")],
     foco: "50% 70%",
@@ -515,6 +522,8 @@ const natal: Cesta[] = [
     categoria: "natal",
     chamada: "O sabor do Natal em um presente simples e certeiro",
     preco: 129,
+    // esgotou: sem novos pedidos (Gabriel, 03/12/2026)
+    esgotado: true,
     imagem: foto("natal-lata-alta-1"),
     foco: "50% 75%",
     secoes: [
@@ -697,8 +706,14 @@ export function pedeDisponibilidade(cesta: Pick<Cesta, "categoria">): boolean {
   return cesta.categoria === "natal";
 }
 
-/** "Pedido com 24h de antecedência", ou "Consulte a disponibilidade" no Natal. */
-export function prazoDe(cesta: Pick<Cesta, "categoria" | "antecedenciaDias">): string {
+/**
+ * "Pedido com 24h de antecedência", "Consulte a disponibilidade" no Natal,
+ * ou o aviso de que o modelo esgotou.
+ */
+export function prazoDe(
+  cesta: Pick<Cesta, "categoria" | "antecedenciaDias" | "esgotado">,
+): string {
+  if (cesta.esgotado) return "Esgotado, sem novos pedidos";
   return pedeDisponibilidade(cesta)
     ? "Consulte a disponibilidade"
     : `Pedido com ${antecedenciaDe(cesta)}`;
