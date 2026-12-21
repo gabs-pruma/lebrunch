@@ -12,6 +12,7 @@ import {
 } from "@/components/icones";
 import { Simbolo } from "@/components/marca";
 import { GaleriaCesta } from "@/components/galeria-cesta";
+import { CalendarioEntrega } from "@/components/calendario-entrega";
 import {
   adicionais as listaAdicionais,
   antecedenciaDe,
@@ -106,6 +107,16 @@ function somarDias(iso: string, dias: number): string {
   return `${data.getFullYear()}-${mes}-${dia}`;
 }
 
+/** Dias sem entrega, sem clique no calendário (`data/site.ts`). */
+const diasSemEntrega: readonly string[] = site.atendimento.diasSemEntrega;
+
+/** O próprio dia ou o primeiro depois dele que não esteja sem entrega. */
+function proximoDiaLivre(iso: string): string {
+  let dia = iso;
+  while (diasSemEntrega.includes(dia)) dia = somarDias(dia, 1);
+  return dia;
+}
+
 function paraDataLocal(iso: string): Date {
   const [a, m, d] = iso.split("-").map(Number);
   return new Date(a, m - 1, d);
@@ -157,8 +168,9 @@ export function ModalPedido({
   };
   const idObs = useId();
   const idObsDica = useId();
+  const idDia = useId();
 
-  const dataMinima = somarDias(hojeISO(), cesta.antecedenciaDias ?? 1);
+  const dataMinima = proximoDiaLivre(somarDias(hojeISO(), cesta.antecedenciaDias ?? 1));
   const [data, setData] = useState(dataMinima);
   const [periodo, setPeriodo] = useState<Periodo>("manha");
   const [observacao, setObservacao] = useState("");
@@ -472,18 +484,18 @@ export function ModalPedido({
                   </summary>
 
                   <div className="px-5 pb-6 sm:px-6">
-                    <label className="block">
-                      <span className="mb-2 block text-[0.875rem] text-tinta-suave">
+                    <div>
+                      <span id={idDia} className="mb-2 block text-[0.875rem] text-tinta-suave">
                         Dia da entrega
                       </span>
-                      <input
-                        type="date"
-                        value={data}
-                        min={dataMinima}
-                        onChange={(e) => setData(e.target.value || dataMinima)}
-                        className="w-full min-h-12 rounded-xl border border-verde-900/20 bg-papel px-4 text-[1rem] text-verde-900 transition-colors duration-300 focus:border-verde-600"
+                      <CalendarioEntrega
+                        valor={data}
+                        minimo={dataMinima}
+                        fechados={diasSemEntrega}
+                        onEscolher={setData}
+                        idRotulo={idDia}
                       />
-                    </label>
+                    </div>
 
                     <fieldset className="mt-4 border-0 p-0">
                       <legend className="mb-2 text-[0.875rem] text-tinta-suave">

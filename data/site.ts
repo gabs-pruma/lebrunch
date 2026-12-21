@@ -57,6 +57,8 @@ export const site = {
     base: "Santo André · SP",
     antecedencia: "24h de antecedência",
     antecedenciaCorporativa: "15 dias de antecedência",
+    /** Dias sem entrega: ficam sem clique no calendário do pedido ("AAAA-MM-DD"). */
+    diasSemEntrega: ["2026-12-25", "2026-12-26", "2027-01-01"],
   },
 
   /**
