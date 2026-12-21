@@ -18,6 +18,7 @@ import {
   antecedenciaDe,
   pedeDisponibilidade,
   prazoDe,
+  seloIndisponivel,
   categoriaDe,
   formatarPreco,
   type Cesta,
@@ -374,14 +375,16 @@ export function ModalPedido({
               </div>
 
               <div className="sticky bottom-0 z-20 shrink-0 border-t borda-fina bg-papel px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-7">
-                {cesta.esgotado ? (
+                {seloIndisponivel(cesta) ? (
                   <>
-                    {/* Esgotado: nenhum caminho de pedido */}
+                    {/* Esgotado ou em breve: nenhum caminho de pedido */}
                     <p className="flex min-h-13 w-full items-center justify-center rounded-full border border-verde-900/25 px-6 text-[0.8125rem] tracking-[0.14em] text-verde-900 uppercase">
-                      Esgotado
+                      {seloIndisponivel(cesta)}
                     </p>
                     <p className="mt-2.5 text-center text-[0.75rem] leading-relaxed text-tinta-suave">
-                      Este modelo esgotou e não está recebendo novos pedidos.
+                      {cesta.esgotado
+                        ? "Este modelo esgotou e não está recebendo novos pedidos."
+                        : "Este modelo ainda não está recebendo pedidos."}
                     </p>
                   </>
                 ) : pedeDisponibilidade(cesta) ? (

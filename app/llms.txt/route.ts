@@ -54,7 +54,9 @@ function texto(): string {
     for (const c of modelos) {
       const preco = c.esgotado
         ? "Esgotado, sem novos pedidos"
-        : c.preco !== null
+        : c.emBreve
+          ? "Em breve, ainda sem pedidos"
+          : c.preco !== null
           ? `${formatarPreco(c.preco)} + frete`
           : "preço sob consulta";
       const serve = c.serve ? ` Serve ${c.serve}.` : "";

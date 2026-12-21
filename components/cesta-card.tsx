@@ -6,7 +6,7 @@ import { IconeFotos, IconePessoas, IconeSeta } from "@/components/icones";
 import { Simbolo } from "@/components/marca";
 import { ModalPedido } from "@/components/modal-pedido";
 import { clsx } from "@/lib/utils";
-import { formatarPreco, type Cesta } from "@/data/cestas";
+import { formatarPreco, seloIndisponivel, type Cesta } from "@/data/cestas";
 import { registrar } from "@/lib/analytics";
 
 /**
@@ -40,6 +40,7 @@ export function CestaCard({
   const [aberto, setAberto] = useState(false);
   const Titulo = nivel === 2 ? "h2" : "h3";
   const natal = cesta.categoria === "natal";
+  const selo = seloIndisponivel(cesta);
   const totalFotos = cesta.imagem ? 1 + (cesta.fotos?.length ?? 0) : 0;
 
   return (
@@ -70,7 +71,7 @@ export function CestaCard({
               style={{ objectPosition: cesta.foco ?? "50% 50%" }}
               className={clsx(
                 "absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-suave group-hover:scale-[1.05]",
-                cesta.esgotado && "grayscale-[60%]",
+                selo && "grayscale-[60%]",
               )}
             />
           ) : (
@@ -91,8 +92,8 @@ export function CestaCard({
             </span>
           ) : null}
 
-          {/* Esgotado: véu sobre a foto e o selo no meio, à vista sem hover */}
-          {cesta.esgotado ? (
+          {/* Esgotado ou em breve: véu sobre a foto e o selo no meio, à vista sem hover */}
+          {selo ? (
             <span
               className={clsx(
                 "absolute inset-0 flex items-center justify-center",
@@ -107,7 +108,7 @@ export function CestaCard({
                     : "bg-verde-900 text-papel",
                 )}
               >
-                Esgotado
+                {selo}
               </span>
             </span>
           ) : null}
@@ -126,7 +127,7 @@ export function CestaCard({
           </span>
 
           <span className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
-            {cesta.destaque && !cesta.esgotado ? (
+            {cesta.destaque && !selo ? (
               <span
                 className={clsx(
                   "olho rounded-full px-3 py-1.5 backdrop-blur-sm",

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ModalPedido } from "@/components/modal-pedido";
 import { clsx } from "@/lib/utils";
-import { pedeDisponibilidade, type Cesta } from "@/data/cestas";
+import { pedeDisponibilidade, seloIndisponivel, type Cesta } from "@/data/cestas";
 import { linkWhatsApp, mensagens } from "@/data/site";
 import { registrar } from "@/lib/analytics";
 
@@ -38,8 +38,9 @@ export function BotaoPedido({
     className,
   );
 
-  // Esgotado: nenhum caminho de pedido, só o aviso no lugar do botão.
-  if (cesta.esgotado) {
+  // Esgotado ou em breve: nenhum caminho de pedido, só o aviso no lugar do botão.
+  const selo = seloIndisponivel(cesta);
+  if (selo) {
     return (
       <p
         className={clsx(
@@ -51,7 +52,7 @@ export function BotaoPedido({
           className,
         )}
       >
-        Esgotado
+        {selo}
       </p>
     );
   }

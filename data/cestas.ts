@@ -51,6 +51,8 @@ export type Cesta = {
    * mas sem nenhum caminho de pedido (nem modal, nem WhatsApp).
    */
   esgotado?: boolean;
+  /** Em breve: igual ao esgotado, com o selo "Em breve" no lugar. */
+  emBreve?: boolean;
   /** Modelo ainda sem ficha oficial — nome, itens e preço a confirmar. */
   rascunho?: boolean;
 };
@@ -362,6 +364,8 @@ const premium: Cesta[] = [
   {
     slug: "comemore",
     nome: "Comemore",
+    // ainda sem pedidos (Gabriel, 20/12/2026)
+    emBreve: true,
     categoria: "premium",
     chamada: "Para celebrar as datas especiais com um bolo feito para a ocasião",
     preco: 379,
@@ -436,6 +440,8 @@ const premium: Cesta[] = [
   {
     slug: "extraordinario",
     nome: "Extraordinário",
+    // ainda sem pedidos (Gabriel, 20/12/2026)
+    emBreve: true,
     categoria: "premium",
     chamada: "Flores naturais e fartura para tornar o dia de alguém inesquecível",
     preco: 429,
@@ -709,13 +715,26 @@ export function pedeDisponibilidade(cesta: Pick<Cesta, "categoria">): boolean {
 }
 
 /**
+ * Selo do modelo que não recebe pedido ("Esgotado" ou "Em breve"), ou
+ * `null` quando dá para pedir. No lugar do selo não há caminho de pedido.
+ */
+export function seloIndisponivel(
+  cesta: Pick<Cesta, "esgotado" | "emBreve">,
+): "Esgotado" | "Em breve" | null {
+  if (cesta.esgotado) return "Esgotado";
+  if (cesta.emBreve) return "Em breve";
+  return null;
+}
+
+/**
  * "Pedido com 24h de antecedência", "Consulte a disponibilidade" no Natal,
  * ou o aviso de que o modelo esgotou.
  */
 export function prazoDe(
-  cesta: Pick<Cesta, "categoria" | "antecedenciaDias" | "esgotado">,
+  cesta: Pick<Cesta, "categoria" | "antecedenciaDias" | "esgotado" | "emBreve">,
 ): string {
   if (cesta.esgotado) return "Esgotado, sem novos pedidos";
+  if (cesta.emBreve) return "Em breve, ainda sem pedidos";
   return pedeDisponibilidade(cesta)
     ? "Consulte a disponibilidade"
     : `Pedido com ${antecedenciaDe(cesta)}`;
