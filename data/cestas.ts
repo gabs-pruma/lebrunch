@@ -507,6 +507,8 @@ const natal: Cesta[] = [
     categoria: "natal",
     chamada: "Um mimo para aquecer as manhãs de dezembro",
     preco: 89,
+    // esgotou: sem novos pedidos (Gabriel, 20/12/2026)
+    esgotado: true,
     imagem: foto("natal-carrinho-3"),
     fotos: [foto("natal-carrinho-4"), foto("natal-carrinho-5"), foto("natal-carrinho-1")],
     foco: "50% 78%",
