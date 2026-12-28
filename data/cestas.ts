@@ -156,6 +156,8 @@ const classica: Cesta[] = [
   {
     slug: "despertar",
     nome: "Despertar",
+    // esgotou: sem novos pedidos (Gabriel, 28/12/2026)
+    esgotado: true,
     categoria: "classica",
     chamada: "Um bom-dia caprichado, com tudo o que uma manhã especial pede",
     preco: 229,
@@ -423,6 +425,8 @@ const premium: Cesta[] = [
   {
     slug: "primavera",
     nome: "Primavera",
+    // esgotou: sem novos pedidos (Gabriel, 28/12/2026)
+    esgotado: true,
     categoria: "premium",
     chamada: "A delicadeza das flores para começar o dia com leveza",
     preco: 349,
